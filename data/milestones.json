@@ -26,8 +26,8 @@
     },
     {
       "title": "Milestone 5: community proposal registry",
-      "description": "Public proposal page is live: visitors can submit proposals as GitHub issues and view public discussion and review status. Pull-request submission and automatic promotion into the versioned proposal registry are not implemented yet.",
-      "status": "in-progress",
+      "description": "Community proposals can be submitted by pull request as versioned JSON files in data/proposals/; CI validates them, and merged proposals are promoted automatically into the published registry (data/proposals.json) by GitHub Actions. GitHub issue discussion and maintainer review remain part of the flow.",
+      "status": "complete",
       "dueDate": "2026-12"
     },
     {

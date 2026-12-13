@@ -35,6 +35,7 @@ The amounts above are planned allocations, not funds already received or spent. 
 - **Public funding transparency** — a live on-chain summary of a public funding wallet: total received, total spent and current balance, with per-transaction records.
 - **Downloadable reports** — one-click JSON wallet reports and CSV funding reports straight from the live blockchain data.
 - **Milestone & proposal tracking** — published through versioned JSON data files in this repository, so every change is auditable in git history.
+- **Community proposal registry** — pull-request submission as versioned JSON files, CI schema validation, and automatic promotion of merged proposals into `data/proposals.json` are live, alongside GitHub issue discussion and maintainer review.
 - **Funding demo** — a clearly labelled simulated funding walkthrough at [`/demo`](https://glassbox-opensource.vercel.app/demo), showing the report format without touching live data.
 
 ## Technology
@@ -69,7 +70,7 @@ Glassbox never requests private keys or seed phrases and performs read-only bloc
 
 ### Publishing milestones & proposals
 
-Milestones and community proposals are published as versioned JSON records, so every change is auditable in git history. The public proposal page currently accepts submissions as GitHub issues and displays public discussion and review status. This is not yet a pull-request-based proposal workflow, and submissions are not automatically added to `data/proposals.json`. Maintainers can update the versioned milestone and proposal records through pull requests to `data/milestones.json` or `data/proposals.json`.
+Milestones and community proposals are published as versioned JSON records, so every change is auditable in git history. Proposals are submitted by pull request as one JSON file each in `data/proposals/` (schema in `data/proposals/README.md`); CI validates them and, once a maintainer merges, GitHub Actions promotes them automatically into the versioned registry `data/proposals.json`. GitHub issues remain available for public discussion and review status.
 
 The dashboard reads these files live, and unit tests guard the record schema. See [ROADMAP.md](ROADMAP.md) for the human-readable delivery plan.
 
@@ -123,10 +124,6 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the ful
 - **Downloadable reports** — one-click JSON wallet reports and CSV funding reports.
 - **Milestone & proposal tracking** — published through versioned JSON data files and rendered on the dashboard.
 - **Funding demo** — a simulated-data walkthrough page at `/demo`, clearly separated from live wallet data.
-
-**In progress:**
-
-- **Community proposal registry** — the public submission page, GitHub issue creation flow, and public discussion/review display are live. Pull-request-based submission and automatic inclusion in the versioned proposal registry are not implemented yet.
 
 **Planned development:**
 

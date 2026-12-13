@@ -24,12 +24,10 @@ Provide an on-chain funding wallet summary and downloadable JSON wallet and CSV 
 
 Deliver a mobile-responsive dashboard, funding-wallet explorer link, lint tooling and published milestones.
 
-## In progress
-
 ### 5. Community proposal registry
-**Status:** In progress · **Current target:** December 2026
+**Status:** Complete · **Recorded:** December 2026
 
-The public proposal page accepts submissions as GitHub issues and displays public discussion and review status. Remaining work includes a pull-request-based submission workflow and a reliable process for promoting reviewed proposals into the versioned registry. Automatic inclusion in `data/proposals.json` is not yet implemented.
+Proposals are submitted by pull request as one JSON file each in `data/proposals/` (the website form opens a prefilled GitHub submission), CI validates the schema, and when a maintainer merges, GitHub Actions promotes merged proposals automatically into the versioned registry `data/proposals.json` published by the site and API. GitHub issue discussion and explicit maintainer review remain part of the flow; submission is not approval.
 
 ## Planned
 

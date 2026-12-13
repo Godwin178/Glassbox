@@ -31,6 +31,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Validate proposal files
+        run: node scripts/promote-proposals.mjs --check
+
       - name: Type check
         run: npm run typecheck
 

@@ -9,6 +9,7 @@ import {
 
 import milestonesData from "@/data/milestones.json";
 import proposalsData from "@/data/proposals.json";
+import { buildProposalSubmissionUrl } from "@/lib/proposals";
 
 const EXPLORER = "https://explorer.solana.com";
 const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK || "mainnet-beta";
@@ -775,9 +776,13 @@ interface MilestoneEntry {
 }
 
 interface ProposalEntry {
+  id?: string;
   title: string;
   description?: string;
   status?: string;
+  author?: string;
+  discussionUrl?: string;
+  submittedAt?: string;
 }
 
 interface PublicProposalIssue {
@@ -803,6 +808,9 @@ const STATUS_LABELS: Record<string, string> = {
   complete: "Complete",
   "in-progress": "In progress",
   planned: "Planned",
+  "under-review": "Under review",
+  accepted: "Accepted",
+  "not-accepted": "Not accepted",
 };
 
 /** Renders a milestone/proposal status in title case. */
@@ -835,8 +843,9 @@ function MilestonesPanel() {
   const [publicIssuesLoading, setPublicIssuesLoading] = useState(true);
   const [publicIssuesError, setPublicIssuesError] = useState<string | null>(null);
 
-  const submitProposal = useCallback((event: FormEvent) => {
+  const submitProposal = useCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const mode = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
     const title = proposalTitle.trim();
     const description = proposalDescription.trim();
 
@@ -845,6 +854,11 @@ function MilestonesPanel() {
       return;
     }
 
+    if (mode === "pull-request") {
+      window.open(buildProposalSubmissionUrl(title, description), "_blank", "noopener,noreferrer");
+      setProposalError(null);
+      return;
+    }
     const body = [
       "## Community proposal",
       "",
@@ -950,6 +964,12 @@ function MilestonesPanel() {
                       {proposal.description ? (
                         <div className="muted">{proposal.description}</div>
                       ) : null}
+                      {proposal.author || proposal.submittedAt || proposal.discussionUrl ? (
+                        <div className="muted">
+                          {[proposal.author, proposal.submittedAt].filter(Boolean).join(" · ")}
+                          {proposal.discussionUrl ? <>{" "}<a href={proposal.discussionUrl} target="_blank" rel="noopener noreferrer">Discussion</a></> : null}
+                        </div>
+                      ) : null}
                     </td>
                     <td className="nowrap">
                       {formatStatus(proposal.status)}
@@ -1004,9 +1024,11 @@ function MilestonesPanel() {
 
           <h3>Submit a community proposal</h3>
           <p className="muted">
-            Share an improvement, feature request, or ecosystem idea. Submitting
-            opens a public GitHub issue so the community can review and discuss it.
-            Your proposal is not automatically approved or added to the milestone registry.
+            Share an improvement, feature request, or ecosystem idea. Submit by
+            pull request to add your proposal file to the versioned registry
+            (promoted automatically once a maintainer merges it), or open a
+            public GitHub issue for discussion first. Either way a maintainer
+            reviews it — submission is not approval.
           </p>
           <form onSubmit={submitProposal}>
             <label htmlFor="proposal-title">Proposal title</label>
@@ -1032,8 +1054,11 @@ function MilestonesPanel() {
             />
             {proposalError ? <p className="error">{proposalError}</p> : null}
             <p>
-              <button className="button" type="submit">
-                Continue to public proposal
+              <button className="button" type="submit" name="mode" value="pull-request">
+                Submit proposal by pull request
+              </button>{" "}
+              <button className="button" type="submit" name="mode" value="issue">
+                Open discussion issue instead
               </button>
             </p>
           </form>

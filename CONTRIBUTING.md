@@ -34,7 +34,7 @@ Thank you for your interest in contributing to Glassbox.
 
 ## Publishing milestones & proposals
 
-Milestones and community proposals are published as versioned JSON records, so every change is auditable in git history. To publish one, open a pull request adding an entry to `data/milestones.json` or `data/proposals.json` — the schema is documented in the README.
+Milestones and community proposals are published as versioned JSON records, so every change is auditable in git history. To submit a community proposal, open a pull request adding one JSON file to `data/proposals/` (schema in `data/proposals/README.md`); CI validates it and merged proposals are promoted automatically into `data/proposals.json`. Milestones are updated by pull request to `data/milestones.json`.
 
 ## Contribution Guidelines
 
