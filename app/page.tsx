@@ -7,6 +7,9 @@ import {
   type FormEvent,
 } from "react";
 
+import milestonesData from "@/data/milestones.json";
+import proposalsData from "@/data/proposals.json";
+
 const EXPLORER = "https://explorer.solana.com";
 const NETWORK = process.env.NEXT_PUBLIC_SOLANA_NETWORK || "mainnet-beta";
 
@@ -764,66 +767,6 @@ function FundingPanel() {
   );
 }
 
-function UsagePanel() {
-  const [usage, setUsage] = useState<{ total_wallet_inspections?: number; total_transaction_verifications?: number; today_wallet_inspections?: number; today_transaction_verifications?: number } | null>(null);
-  const [history, setHistory] = useState<{ date: string; wallet_inspections: number; transaction_verifications: number }[]>([]);
-
-  useEffect(() => {
-    let active = true;
-    fetchJson<{ configured: boolean; total_wallet_inspections?: number; total_transaction_verifications?: number; today_wallet_inspections?: number; today_transaction_verifications?: number }>("/api/usage")
-      .then((data) => {
-        if (active && data.configured) setUsage(data);
-      })
-      .catch(() => undefined);
-    fetchJson<{ configured: boolean; days?: { date: string; wallet_inspections: number; transaction_verifications: number }[] }>("/api/usage/history")
-      .then((data) => {
-        if (active && data.configured) setHistory(data.days ?? []);
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, []);
-
-  return (
-    <section className="card" id="usage-transparency">
-      <h2>Verified platform usage</h2>
-      {usage ? (
-        <>
-          <div className="stat-grid">
-            <div className="stat">
-              <div className="muted">Wallet inspections</div>
-              <div className="stat-value">{usage.total_wallet_inspections ?? 0}</div>
-              <p className="muted">Today: {usage.today_wallet_inspections ?? 0}</p>
-            </div>
-            <div className="stat">
-              <div className="muted">Transaction verifications</div>
-              <div className="stat-value">{usage.total_transaction_verifications ?? 0}</div>
-              <p className="muted">Today: {usage.today_transaction_verifications ?? 0}</p>
-            </div>
-          </div>
-          <h3>Daily usage history (last 14 UTC days)</h3>
-          {history.length ? (
-            <table className="data-table">
-              <thead><tr><th>UTC date</th><th>Wallet inspections</th><th>Transaction verifications</th></tr></thead>
-              <tbody>
-                {history.map((day) => (
-                  <tr key={day.date}>
-                    <td>{day.date}</td>
-                    <td>{day.wallet_inspections}</td>
-                    <td>{day.transaction_verifications}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : <p className="muted">Daily history is loading or not yet available.</p>}
-          <p className="muted">Lifetime totals are summed from permanently stored daily records and do not reset at UTC midnight. Daily figures show activity for that UTC date and naturally start again at zero each day. Counts are deduplicated once per event type per visitor IP hash per UTC day. No wallet addresses, transaction signatures or raw IP addresses are stored. Automated abuse or proxy-header spoofing may affect public counters; these are usage indicators, not independently audited unique-user metrics.</p>
-        </>
-      ) : (
-        <p className="muted">Usage reporting is initializing. Counts will appear after the first successful inspections are recorded.</p>
-      )}
-    </section>
-  );
-}
-
 interface MilestoneEntry {
   title: string;
   description?: string;
@@ -883,8 +826,8 @@ function scheduleEvidence(milestone: MilestoneEntry): string {
 }
 
 function MilestonesPanel() {
-  const [milestones, setMilestones] = useState<MilestoneEntry[]>([]);
-  const [proposals, setProposals] = useState<ProposalEntry[]>([]);
+  const [milestones] = useState<MilestoneEntry[]>(milestonesData.milestones as MilestoneEntry[]);
+  const [proposals] = useState<ProposalEntry[]>((proposalsData as {proposals?: ProposalEntry[]}).proposals ?? []);
   const [proposalTitle, setProposalTitle] = useState("");
   const [proposalDescription, setProposalDescription] = useState("");
   const [proposalError, setProposalError] = useState<string | null>(null);
@@ -916,8 +859,8 @@ function MilestonesPanel() {
     window.open(url.toString(), "_blank", "noopener,noreferrer");
     setProposalError(null);
   }, [proposalTitle, proposalDescription]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error] = useState<string | null>(null);
+  const loading = false;
 
   useEffect(() => {
     let active = true;
@@ -941,39 +884,6 @@ function MilestonesPanel() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-
-    Promise.all([
-      fetchJson<{ milestones: MilestoneEntry[]; message: string | null }>(
-        "/api/milestones"
-      ),
-      fetchJson<{ proposals: ProposalEntry[]; message: string | null }>(
-        "/api/proposals"
-      ),
-    ])
-      .then(([milestoneData, proposalData]) => {
-        if (!active) return;
-        setMilestones(milestoneData.milestones);
-        setProposals(proposalData.proposals);
-        setError(null);
-      })
-      .catch((requestError) => {
-        if (!active) return;
-        setError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Could not load milestones."
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   return (
     <section className="card" id="milestones">
@@ -1190,7 +1100,6 @@ export default function Home() {
         </ul>
       </section>
 
-      <UsagePanel />
 
       <section className="card">
         <h2>Security first</h2>
